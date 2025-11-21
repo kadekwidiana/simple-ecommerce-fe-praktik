@@ -2,50 +2,31 @@
 import FrontpageLayout from "@/components/layouts/FrontpageLayout";
 import ProductCard from "@/components/ui/card/ProductCard";
 import FetchError from "@/components/ui/error/FetchError";
+import SpinnerLoading from "@/components/ui/loading/SpinnerLoading";
+import useGetProductList from "@/features/product/useGetProductList";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
 
 export default function ProductPageContent() {
-  const productList = [
-    {
-      id: 1,
-      name: "Smartphone Android Terbaru",
-      description:
-        "Ponsel pintar dengan kamera 108MP dan RAM 8GB. Performa tinggi untuk gaming dan multitasking.",
-      image:
-        "https://images.unsplash.com/photo-1592890288564-76628a30a657?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1170",
-      price: "5999000.00",
-      stock: 15,
-      slug: "smartphone-android-terbaru-OfxcQ",
-      category: {
-        id: 1,
-        name: "Elektronik",
-        description: "Produk-produk seperti ponsel, laptop, dan TV.",
-        created_at: "2025-11-03 08:06:01",
-        updated_at: "2025-11-03 08:06:01",
-      },
-      created_at: "2025-11-03 08:06:01",
-      updated_at: "2025-11-03 08:06:01",
-    },
-    {
-      id: 2,
-      name: "Laptop Ultra Tipis 13 Inci",
-      description:
-        "Laptop ringan dan portabel. Ideal untuk profesional yang sering bepergian.",
-      image:
-        "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1171",
-      price: "12500000.00",
-      stock: 0,
-      slug: "laptop-ultra-tipis-13-inci-Dr7oL",
-      category: {
-        id: 1,
-        name: "Elektronik",
-        description: "Produk-produk seperti ponsel, laptop, dan TV.",
-        created_at: "2025-11-03 08:06:01",
-        updated_at: "2025-11-03 08:06:01",
-      },
-      created_at: "2025-11-03 08:06:01",
-      updated_at: "2025-11-03 08:06:01",
-    },
-  ];
+  const searchParams = useSearchParams();
+  const router = useRouter();
+
+  const [search, setSearch] = useState(searchParams.get("name") || "");
+
+  const { isLoading, error, productList } = useGetProductList({
+    perpage: 12,
+    name: searchParams.get("name"),
+  });
+
+  const handleSearch = (e) => {
+    e.preventDefault();
+    if (search === "") {
+      router.push(`/products`);
+      return;
+    }
+
+    router.push(`/products?name=${search}`);
+  };
 
   return (
     <FrontpageLayout>
@@ -55,7 +36,7 @@ export default function ProductPageContent() {
             Produk
           </h3>
 
-          <form className="w-1/2 sm:w-1/3">
+          <form className="w-1/2 sm:w-1/3" onSubmit={handleSearch}>
             <label
               htmlFor="default-search"
               className="mb-2 text-sm font-medium text-gray-900 sr-only dark:text-white"
@@ -68,6 +49,8 @@ export default function ProductPageContent() {
                 id="default-search"
                 className="block w-full p-4 text-sm text-gray-900 border border-gray-300 rounded-lg bg-gray-50 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                 placeholder="Cari produk..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
               />
               <button
                 type="submit"
@@ -79,11 +62,15 @@ export default function ProductPageContent() {
           </form>
         </div>
 
-        {productList.length === 0 && (
+        {isLoading && <SpinnerLoading />}
+
+        {error && <FetchError text={error} />}
+
+        {!isLoading && !error && productList.length === 0 && (
           <FetchError text={"Produk tidak ditemukan"} />
         )}
 
-        {productList.length > 0 && (
+        {!isLoading && !error && productList.length > 0 && (
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               {productList.map((product, index) => (
