@@ -1,8 +1,17 @@
 import Link from "next/link";
-import { FaBagShopping } from "react-icons/fa6";
+import React from "react";
 import Button from "../button/Button";
+import { FaBagShopping } from "react-icons/fa6";
+import { useCartStore } from "@/stores/cart.store";
+import { useShallow } from "zustand/react/shallow";
 
 export default function ProductCard({ product }) {
+  const { addToCart } = useCartStore(
+    useShallow((state) => ({
+      addToCart: state.addToCart,
+    }))
+  );
+
   return (
     <div className="w-full bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700 hover:shadow-xl shadow-gray-300 transition-all duration-300 ">
       <Link href={`/products/${product.id}`}>
@@ -36,6 +45,7 @@ export default function ProductCard({ product }) {
           </span>
           <Button
             className={`text-xs ${product.stock === 0 && "opacity-50"}`}
+            onClick={() => addToCart(product)}
             disabled={product.stock === 0}
           >
             <FaBagShopping className="size-4" />

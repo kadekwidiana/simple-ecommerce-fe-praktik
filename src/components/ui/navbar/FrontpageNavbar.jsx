@@ -4,11 +4,19 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { FaBagShopping } from "react-icons/fa6";
 import Button from "../button/Button";
+import { useCartStore } from "@/stores/cart.store";
+import { useShallow } from "zustand/react/shallow";
 
 export default function FrontpageNavbar() {
   const [isOpenDropdown, setIsOpenDropdown] = useState(false);
   const navbarRef = useRef(null);
   const pathname = usePathname();
+
+  const { carts } = useCartStore(
+    useShallow((state) => ({
+      carts: state.carts,
+    }))
+  );
 
   // click outside
   useEffect(() => {
@@ -42,7 +50,7 @@ export default function FrontpageNavbar() {
           <Link href="/carts">
             <Button className={"text-xs"}>
               <FaBagShopping className="size-4" />
-              <span>0</span>
+              <span>{carts.length}</span>
             </Button>
           </Link>
           <button

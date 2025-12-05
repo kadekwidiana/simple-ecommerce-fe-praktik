@@ -4,56 +4,18 @@ import Button from "@/components/ui/button/Button";
 import ProductCartCard from "@/components/ui/card/ProductCartCard";
 import SummaryOrderCard from "@/components/ui/card/SummaryOrderCard";
 import FetchError from "@/components/ui/error/FetchError";
+import { useCartStore } from "@/stores/cart.store";
 import Link from "next/link";
 import { FaArrowRightLong } from "react-icons/fa6";
+import { useShallow } from "zustand/react/shallow";
 
 export default function CartPageContent() {
-  const carts = [
-    {
-      id: 1,
-      name: "Smartphone Android Terbaru",
-      description:
-        "Ponsel pintar dengan kamera 108MP dan RAM 8GB. Performa tinggi untuk gaming dan multitasking.",
-      image:
-        "https://images.unsplash.com/photo-1592890288564-76628a30a657?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1170",
-      price: "5999000.00",
-      stock: 15,
-      slug: "smartphone-android-terbaru-OfxcQ",
-      category: {
-        id: 1,
-        name: "Elektronik",
-        description: "Produk-produk seperti ponsel, laptop, dan TV.",
-        created_at: "2025-11-03 08:06:01",
-        updated_at: "2025-11-03 08:06:01",
-      },
-      created_at: "2025-11-03 08:06:01",
-      updated_at: "2025-11-03 08:06:01",
-      quantity: 1,
-      isSelected: false,
-    },
-    {
-      id: 2,
-      name: "Laptop Ultra Tipis 13 Inci",
-      description:
-        "Laptop ringan dan portabel. Ideal untuk profesional yang sering bepergian.",
-      image:
-        "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1171",
-      price: "12500000.00",
-      stock: 0,
-      slug: "laptop-ultra-tipis-13-inci-Dr7oL",
-      category: {
-        id: 1,
-        name: "Elektronik",
-        description: "Produk-produk seperti ponsel, laptop, dan TV.",
-        created_at: "2025-11-03 08:06:01",
-        updated_at: "2025-11-03 08:06:01",
-      },
-      created_at: "2025-11-03 08:06:01",
-      updated_at: "2025-11-03 08:06:01",
-      quantity: 2,
-      isSelected: true,
-    },
-  ];
+  const { carts, clearCart } = useCartStore(
+    useShallow((state) => ({
+      carts: state.carts,
+      clearCart: state.clearCart,
+    }))
+  );
 
   return (
     <FrontpageLayout>
@@ -87,6 +49,10 @@ export default function CartPageContent() {
           <div className="p-4">
             <button
               type="button"
+              onClick={() =>
+                confirm("Apakah anda yakin ingin bersihkan keranjang?") &&
+                clearCart()
+              }
               className="focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-900"
             >
               Bersihkan Keranjang
