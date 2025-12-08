@@ -42,3 +42,21 @@ export const getProductById = async (productId) => {
         );
     }
 };
+
+export const getProductAll = async () => {
+    try {
+        const res = await axios({
+            method: 'GET',
+            url: `${process.env.NEXT_PUBLIC_API_URL}/api/products/all`,
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        });
+        return res.data;
+    } catch (error) {
+        throw new Error(
+            error?.response?.data?.message ||
+            'Terjadi kesalahan saat mengambil data produk.'
+        );
+    }
+};
